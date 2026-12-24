@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><meta name="referrer" content="no-referrer"><title>3D-Rundgang</title>
+<style>html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#d9d0c4;color:#20353b;font:16px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;text-align:center}p{padding:24px;max-width:420px}</style></head><body><p id="t">Wird geladen …</p>
+<script>
+(async()=>{const t=document.getElementById('t');
+const h=location.hash.slice(1).split(/[&?]/)[0];
+if(!/^[\w-]{22}$/.test(h)){t.textContent='Der Link ist unvollständig. Bitte den kompletten Link öffnen.';return}
+try{
+const b=Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
+const k=await crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt']);
+const r=await fetch('m.bin',{cache:'no-cache'});if(!r.ok)throw 0;
+const n=+r.headers.get('content-length')||0,rd=r.body.getReader(),a=[];let g=0;
+for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);g+=value.length;if(n)t.textContent='Wird geladen … '+Math.min(100,Math.round(g/n*100))+' %'}
+const d=new Uint8Array(await new Blob(a).arrayBuffer());
+const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},k,d.subarray(12));
+const s=await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+document.open();document.write(s.replace('<head>','<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">'));document.close();
+}catch(e){t.textContent='Das hat nicht geklappt. Bitte den Link neu öffnen, am besten in einem aktuellen Browser.'}
+})();
+</script></body></html>
